@@ -21,6 +21,8 @@ object OpenCpnNative {
     external fun shutdownEngine()
 
     external fun onSurfaceCreated()
+    external fun onSurfacePaused()
+    external fun onSurfaceResumed()
     external fun onSurfaceDraw(
         width: Int,
         height: Int,

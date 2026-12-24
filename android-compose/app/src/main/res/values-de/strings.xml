@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">OpenCPN</string>
+    <string name="hud_depth">TIEFE</string>
+    <string name="hud_cog">COG</string>
+    <string name="hud_sog">SOG</string>
+    <string name="hud_gnss_status">GNSS • AIS %1$d</string>
+    <string name="hud_sim_status">SIM • AIS %1$d</string>
+    <string name="hud_nav_menu">Nav &amp; Plugins</string>
+    <string name="cd_zoom_in">Vergrößern</string>
+    <string name="cd_zoom_out">Verkleinern</string>
+    <string name="cd_center_ownship">Auf Schiff zentrieren</string>
+    <string name="cd_nav_menu">Navigationsmenü</string>
+    <string name="cd_gnss_status">GNSS-Status</string>
+    <string name="cd_center_waypoint">Auf Wegpunkt zentrieren</string>
+    <string name="cd_delete_waypoint">Wegpunkt löschen</string>
+
+    <string name="tab_routes">Routen</string>
+    <string name="tab_ais">AIS</string>
+    <string name="tab_plugins">Plugins</string>
+    <string name="tab_settings">Einstellungen</string>
+
+    <string name="routes_loaded_charts">Geladene Karten: %1$d</string>
+    <string name="routes_drop_wpt">WPT hier setzen</string>
+    <string name="routes_summary">%1$d Wegpunkte • %2$.2f sm</string>
+
+    <string name="ais_empty">Noch keine aktiven AIS-Ziele. Verbinde eine NMEA 0183/2000 UDP- oder USB-Seriell-Quelle.</string>
+    <string name="ais_show">Zeigen</string>
+    <string name="ais_class_a">Klasse A</string>
+    <string name="ais_class_b">Klasse B</string>
+
+    <string name="settings_gnss_title">GNSS- &amp; NMEA-UDP-Dienst</string>
+    <string name="settings_gnss_subtitle">Android LocationManager + UDP 10110 (ohne GMS)</string>
+    <string name="settings_saf_title">Kartenordner (SAF)</string>
+    <string name="settings_saf_default">App-interner Ordner charts/</string>
+    <string name="settings_pick_folder">Ordner wählen</string>
+    <string name="settings_serial_title">Serielle Ports (USB / TTY)</string>
+    <string name="settings_serial_scan">Suchen</string>
+    <string name="settings_serial_empty">Keine USB-Seriell- oder TTY-Ports gefunden. USB-OTG-Adapter verbinden und Suchen tippen.</string>
+    <string name="settings_serial_baud">Baudrate</string>
+    <string name="settings_serial_grant">USB erlauben</string>
+    <string name="settings_serial_selected">Ausgewählt</string>
+    <string name="settings_serial_select">Auswählen</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_depth_units">Tiefeneinheiten</string>
+    <string name="settings_speed_units">Geschwindigkeit</string>
+    <string name="settings_chart_palette">Kartenpalette</string>
+</resources>

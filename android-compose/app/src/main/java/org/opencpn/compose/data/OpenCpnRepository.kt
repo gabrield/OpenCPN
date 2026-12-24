@@ -1,15 +1,22 @@
 package org.opencpn.compose.data
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.documentfile.provider.DocumentFile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 import org.opencpn.compose.model.EngineSnapshot
 import org.opencpn.compose.model.NavPreferences
 import org.opencpn.compose.model.RouteCommandType
 import org.opencpn.compose.model.ViewportState
 import org.opencpn.compose.nativebridge.OpenCpnNative
+import org.opencpn.compose.serial.SerialPortInfo
+import org.opencpn.compose.serial.SerialPortManager
 import java.io.File
 
 /**
@@ -17,31 +24,110 @@ import java.io.File
  */
 class OpenCpnRepository(private val appContext: Context) {
 
+    private val serialPortManager = SerialPortManager(appContext)
+
     private val _snapshot = MutableStateFlow(EngineSnapshot())
     val snapshot: StateFlow<EngineSnapshot> = _snapshot.asStateFlow()
 
     private val _preferences = MutableStateFlow(loadPreferences())
     val preferences: StateFlow<NavPreferences> = _preferences.asStateFlow()
 
+    private val _serialPorts = MutableStateFlow<List<SerialPortInfo>>(emptyList())
+    val serialPorts: StateFlow<List<SerialPortInfo>> = _serialPorts.asStateFlow()
+
     private val prefsFile: File
         get() = File(appContext.filesDir, "nav_preferences.json")
 
-    fun initializeEngine() {
-        // TODO(maintainer): Wire Android Storage Access Framework (SAF) / DocumentFile
-        // tree URI resolution for user-selected external chart and plugin directories.
-        val chartDir = File(appContext.getExternalFilesDir(null) ?: appContext.filesDir, "charts")
+    private val chartCacheDir: File
+        get() = File(appContext.getExternalFilesDir(null) ?: appContext.filesDir, "charts")
             .apply { mkdirs() }
-        val dataDir = File(appContext.filesDir, "data").apply { mkdirs() }
-        val pluginDir = File(appContext.filesDir, "plugins").apply { mkdirs() }
 
+    private val dataDir: File
+        get() = File(appContext.filesDir, "data").apply { mkdirs() }
+
+    private val pluginDir: File
+        get() = File(appContext.filesDir, "plugins").apply { mkdirs() }
+
+    fun initializeEngine() {
+        refreshSerialPorts()
         val ok = OpenCpnNative.initEngine(
-            chartDir = chartDir.absolutePath,
+            chartDir = chartCacheDir.absolutePath,
             dataDir = dataDir.absolutePath,
             pluginDir = pluginDir.absolutePath,
         )
         if (ok) {
             refreshSnapshot()
         }
+    }
+
+    fun refreshSerialPorts() {
+        _serialPorts.value = serialPortManager.listSerialPorts()
+    }
+
+    fun selectSerialPort(port: SerialPortInfo) {
+        if (port.isUsb && !port.hasPermission) {
+            serialPortManager.requestUsbPermission(port.devicePath)
+        }
+        updatePreferences { it.copy(selectedSerialPort = port.devicePath) }
+        refreshSerialPorts()
+    }
+
+    /**
+     * Syncs charts (.000/.kap/.bsb) and GPX routes from a user-selected Android
+     * Storage Access Framework (SAF) DocumentFile tree into app-scoped storage,
+     * then reloads the native chart engine.
+     */
+    suspend fun importSafChartDirectory(treeUri: Uri) = withContext(Dispatchers.IO) {
+        runCatching {
+            appContext.contentResolver.takePersistableUriPermission(
+                treeUri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+        }
+        val root = DocumentFile.fromTreeUri(appContext, treeUri) ?: return@withContext
+        val gpxFiles = mutableListOf<File>()
+
+        fun syncTree(dir: DocumentFile, targetDir: File) {
+            targetDir.mkdirs()
+            for (child in dir.listFiles()) {
+                val name = child.name ?: continue
+                if (child.isDirectory) {
+                    syncTree(child, File(targetDir, name))
+                } else if (child.isFile) {
+                    val lower = name.lowercase()
+                    val supported = lower.endsWith(".000") ||
+                        lower.endsWith(".kap") ||
+                        lower.endsWith(".bsb") ||
+                        lower.endsWith(".cm93") ||
+                        lower == "cm93dictionary.dic" ||
+                        lower.endsWith(".gpx")
+                    if (!supported) continue
+                    val outFile = File(targetDir, name)
+                    runCatching {
+                        appContext.contentResolver.openInputStream(child.uri)?.use { input ->
+                            outFile.outputStream().use { output -> input.copyTo(output) }
+                        }
+                        if (lower.endsWith(".gpx")) gpxFiles.add(outFile)
+                    }
+                }
+            }
+        }
+
+        syncTree(root, chartCacheDir)
+        updatePreferences { it.copy(chartDirectoryUri = treeUri.toString()) }
+        initializeEngine()
+        for (gpx in gpxFiles) {
+            OpenCpnNative.dispatchRouteCommand(
+                type = RouteCommandType.IMPORT_GPX_FILE,
+                routeGuid = "",
+                waypointGuid = "",
+                name = "",
+                lat = 0.0,
+                lon = 0.0,
+                gpxPath = gpx.absolutePath,
+            )
+        }
+        refreshSnapshot()
     }
 
     fun refreshSnapshot() {
@@ -166,8 +252,6 @@ class OpenCpnRepository(private val appContext: Context) {
         runCatching { prefsFile.writeText(updated.toJson()) }
     }
 
-    // TODO(maintainer): Call from Android LocationManager / foreground GPS/AIS Service
-    // (pure android.location.LocationManager, zero Google Play Services FusedLocationProvider).
     fun onNmea0183Received(sentence: String) {
         OpenCpnNative.ingestNmea0183Sentence(sentence)
         refreshSnapshot()

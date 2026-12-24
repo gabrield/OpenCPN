@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">OpenCPN</string>
+    <string name="hud_depth">PROF</string>
+    <string name="hud_cog">COG</string>
+    <string name="hud_sog">SOG</string>
+    <string name="hud_gnss_status">GNSS • AIS %1$d</string>
+    <string name="hud_sim_status">SIM • AIS %1$d</string>
+    <string name="hud_nav_menu">Nav e Plugins</string>
+    <string name="cd_zoom_in">Aumentar zoom</string>
+    <string name="cd_zoom_out">Diminuir zoom</string>
+    <string name="cd_center_ownship">Centralizar embarcação</string>
+    <string name="cd_nav_menu">Menu de navegação</string>
+    <string name="cd_gnss_status">Status do GNSS</string>
+    <string name="cd_center_waypoint">Centralizar no waypoint</string>
+    <string name="cd_delete_waypoint">Excluir waypoint</string>
+
+    <string name="tab_routes">Rotas</string>
+    <string name="tab_ais">AIS</string>
+    <string name="tab_plugins">Plugins</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <string name="routes_loaded_charts">Cartas carregadas: %1$d</string>
+    <string name="routes_drop_wpt">Marcar WPT aqui</string>
+    <string name="routes_summary">%1$d waypoints • %2$.2f MN</string>
+
+    <string name="ais_empty">Nenhum alvo AIS ao vivo ainda. Conecte uma fonte NMEA 0183/2000 UDP ou USB-serial para receber alvos.</string>
+    <string name="ais_show">Mostrar</string>
+    <string name="ais_class_a">Classe A</string>
+    <string name="ais_class_b">Classe B</string>
+
+    <string name="settings_gnss_title">Serviço GNSS e NMEA UDP</string>
+    <string name="settings_gnss_subtitle">Android LocationManager + UDP 10110 (sem GMS)</string>
+    <string name="settings_saf_title">Pasta de Cartas (SAF)</string>
+    <string name="settings_saf_default">Pasta interna charts/</string>
+    <string name="settings_pick_folder">Escolher pasta</string>
+    <string name="settings_serial_title">Portas Seriais (USB / TTY)</string>
+    <string name="settings_serial_scan">Buscar</string>
+    <string name="settings_serial_empty">Nenhuma porta USB-serial ou TTY detectada. Conecte um adaptador USB-OTG NMEA/AIS e toque em Buscar.</string>
+    <string name="settings_serial_baud">Taxa (Baud)</string>
+    <string name="settings_serial_grant">Permitir USB</string>
+    <string name="settings_serial_selected">Selecionada</string>
+    <string name="settings_serial_select">Selecionar</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Sistema</string>
+    <string name="settings_depth_units">Unidades de Profundidade</string>
+    <string name="settings_speed_units">Unidades de Velocidade</string>
+    <string name="settings_chart_palette">Paleta da Carta</string>
+</resources>

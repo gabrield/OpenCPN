@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">OpenCPN</string>
+    <string name="hud_depth">PROF</string>
+    <string name="hud_cog">COG</string>
+    <string name="hud_sog">SOG</string>
+    <string name="hud_gnss_status">GNSS • AIS %1$d</string>
+    <string name="hud_sim_status">SIM • AIS %1$d</string>
+    <string name="hud_nav_menu">Nav &amp; Plugins</string>
+    <string name="cd_zoom_in">Zoom avant</string>
+    <string name="cd_zoom_out">Zoom arrière</string>
+    <string name="cd_center_ownship">Centrer le navire</string>
+    <string name="cd_nav_menu">Menu de navigation</string>
+    <string name="cd_gnss_status">État GNSS</string>
+    <string name="cd_center_waypoint">Centrer sur le waypoint</string>
+    <string name="cd_delete_waypoint">Supprimer le waypoint</string>
+
+    <string name="tab_routes">Routes</string>
+    <string name="tab_ais">AIS</string>
+    <string name="tab_plugins">Plugins</string>
+    <string name="tab_settings">Réglages</string>
+
+    <string name="routes_loaded_charts">Cartes chargées : %1$d</string>
+    <string name="routes_drop_wpt">Créer WPT ici</string>
+    <string name="routes_summary">%1$d waypoints • %2$.2f NM</string>
+
+    <string name="ais_empty">Aucune cible AIS active. Connectez un flux NMEA 0183/2000 UDP ou USB-série.</string>
+    <string name="ais_show">Voir</string>
+    <string name="ais_class_a">Classe A</string>
+    <string name="ais_class_b">Classe B</string>
+
+    <string name="settings_gnss_title">Service GNSS et NMEA UDP</string>
+    <string name="settings_gnss_subtitle">Android LocationManager + UDP 10110 (sans GMS)</string>
+    <string name="settings_saf_title">Dossier des Cartes (SAF)</string>
+    <string name="settings_saf_default">Dossier interne charts/</string>
+    <string name="settings_pick_folder">Choisir dossier</string>
+    <string name="settings_serial_title">Ports Série (USB / TTY)</string>
+    <string name="settings_serial_scan">Scanner</string>
+    <string name="settings_serial_empty">Aucun port USB-série ou TTY détecté. Branchez un adaptateur USB-OTG puis appuyez sur Scanner.</string>
+    <string name="settings_serial_baud">Débit (Baud)</string>
+    <string name="settings_serial_grant">Autoriser USB</string>
+    <string name="settings_serial_selected">Sélectionné</string>
+    <string name="settings_serial_select">Sélectionner</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_system">Système</string>
+    <string name="settings_depth_units">Unités de Profondeur</string>
+    <string name="settings_speed_units">Unités de Vitesse</string>
+    <string name="settings_chart_palette">Palette de Carte</string>
+</resources>

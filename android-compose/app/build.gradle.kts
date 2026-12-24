@@ -28,9 +28,23 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("OCPN_KEYSTORE_PATH")
+                ?: rootProject.file("release-local.jks").absolutePath
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("OCPN_KEYSTORE_PASSWORD") ?: "opencpn-local-release"
+            keyAlias = System.getenv("OCPN_KEY_ALIAS") ?: "opencpn-release"
+            keyPassword = System.getenv("OCPN_KEY_PASSWORD") ?: "opencpn-local-release"
+        }
+    }
+
     buildTypes {
         release {
+            isDebuggable = false
+            isJniDebuggable = false
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -60,6 +74,7 @@ dependencies {
     implementation(composeBom)
 
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.activity:activity-compose:1.10.1")

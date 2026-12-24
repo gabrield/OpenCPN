@@ -25,6 +25,9 @@ data class NavPreferences(
     val showAisVectors: Boolean = true,
     val chartDirectoryUri: String = "",
     val pluginDirectoryPath: String = "",
+    val languageTag: String = "",          // "" = system default; "pt", "en", "es", "fr", "de"
+    val selectedSerialPort: String = "",
+    val serialBaudRate: Int = 38400,
 ) {
     fun toJson(): String = jsonFormat.encodeToString(this)
 

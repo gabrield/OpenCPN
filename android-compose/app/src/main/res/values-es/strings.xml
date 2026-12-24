@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">OpenCPN</string>
+    <string name="hud_depth">PROF</string>
+    <string name="hud_cog">COG</string>
+    <string name="hud_sog">SOG</string>
+    <string name="hud_gnss_status">GNSS • AIS %1$d</string>
+    <string name="hud_sim_status">SIM • AIS %1$d</string>
+    <string name="hud_nav_menu">Nav y Plugins</string>
+    <string name="cd_zoom_in">Acercar</string>
+    <string name="cd_zoom_out">Alejar</string>
+    <string name="cd_center_ownship">Centrar barco</string>
+    <string name="cd_nav_menu">Menú de navegación</string>
+    <string name="cd_gnss_status">Estado GNSS</string>
+    <string name="cd_center_waypoint">Centrar en waypoint</string>
+    <string name="cd_delete_waypoint">Eliminar waypoint</string>
+
+    <string name="tab_routes">Rutas</string>
+    <string name="tab_ais">AIS</string>
+    <string name="tab_plugins">Plugins</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <string name="routes_loaded_charts">Cartas cargadas: %1$d</string>
+    <string name="routes_drop_wpt">Crear WPT aquí</string>
+    <string name="routes_summary">%1$d waypoints • %2$.2f MN</string>
+
+    <string name="ais_empty">Sin blancos AIS activos. Conecta una fuente NMEA 0183/2000 UDP o USB-serie.</string>
+    <string name="ais_show">Ver</string>
+    <string name="ais_class_a">Clase A</string>
+    <string name="ais_class_b">Clase B</string>
+
+    <string name="settings_gnss_title">Servicio GNSS y NMEA UDP</string>
+    <string name="settings_gnss_subtitle">Android LocationManager + UDP 10110 (sin GMS)</string>
+    <string name="settings_saf_title">Carpeta de Cartas (SAF)</string>
+    <string name="settings_saf_default">Carpeta privada charts/</string>
+    <string name="settings_pick_folder">Elegir carpeta</string>
+    <string name="settings_serial_title">Puertos Serie (USB / TTY)</string>
+    <string name="settings_serial_scan">Buscar</string>
+    <string name="settings_serial_empty">No se detectaron puertos USB-serie o TTY. Conecta un adaptador USB-OTG y pulsa Buscar.</string>
+    <string name="settings_serial_baud">Velocidad (Baud)</string>
+    <string name="settings_serial_grant">Permitir USB</string>
+    <string name="settings_serial_selected">Seleccionado</string>
+    <string name="settings_serial_select">Seleccionar</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Sistema</string>
+    <string name="settings_depth_units">Unidades de Profundidad</string>
+    <string name="settings_speed_units">Unidades de Velocidad</string>
+    <string name="settings_chart_palette">Paleta de Carta</string>
+</resources>

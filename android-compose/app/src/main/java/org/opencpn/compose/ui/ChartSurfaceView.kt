@@ -72,11 +72,11 @@ fun ChartSurfaceView(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> {
-                    // TODO(maintainer): Coordinate EGL context resume and chart tile cache rebind.
                     glView.onResume()
+                    glView.queueEvent { OpenCpnNative.onSurfaceResumed() }
                 }
                 Lifecycle.Event.ON_PAUSE -> {
-                    // TODO(maintainer): Coordinate EGL context pause & release transient GPU buffers.
+                    glView.queueEvent { OpenCpnNative.onSurfacePaused() }
                     glView.onPause()
                 }
                 else -> Unit

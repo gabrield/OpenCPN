@@ -1,3 +1,48 @@
 <resources>
     <string name="app_name">OpenCPN</string>
+    <string name="hud_depth">DEPTH</string>
+    <string name="hud_cog">COG</string>
+    <string name="hud_sog">SOG</string>
+    <string name="hud_gnss_status">GNSS • AIS %1$d</string>
+    <string name="hud_sim_status">SIM • AIS %1$d</string>
+    <string name="hud_nav_menu">Nav &amp; Plugins</string>
+    <string name="cd_zoom_in">Zoom in</string>
+    <string name="cd_zoom_out">Zoom out</string>
+    <string name="cd_center_ownship">Center on ownship</string>
+    <string name="cd_nav_menu">Navigation menu</string>
+    <string name="cd_gnss_status">GNSS status</string>
+    <string name="cd_center_waypoint">Center on waypoint</string>
+    <string name="cd_delete_waypoint">Delete waypoint</string>
+
+    <string name="tab_routes">Routes</string>
+    <string name="tab_ais">AIS</string>
+    <string name="tab_plugins">Plugins</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="routes_loaded_charts">Loaded Charts: %1$d</string>
+    <string name="routes_drop_wpt">Drop WPT Here</string>
+    <string name="routes_summary">%1$d waypoints • %2$.2f NM</string>
+
+    <string name="ais_empty">No live AIS targets yet. Connect an NMEA 0183/2000 UDP or USB-serial feed to populate targets.</string>
+    <string name="ais_show">Show</string>
+    <string name="ais_class_a">Class A</string>
+    <string name="ais_class_b">Class B</string>
+
+    <string name="settings_gnss_title">GNSS &amp; NMEA UDP Service</string>
+    <string name="settings_gnss_subtitle">Android LocationManager + UDP 10110 (zero GMS)</string>
+    <string name="settings_saf_title">Chart Directory (SAF)</string>
+    <string name="settings_saf_default">App-private charts/ directory</string>
+    <string name="settings_pick_folder">Pick Folder</string>
+    <string name="settings_serial_title">Serial Ports (USB / TTY)</string>
+    <string name="settings_serial_scan">Scan</string>
+    <string name="settings_serial_empty">No USB-serial or TTY ports detected. Connect a USB-OTG NMEA/AIS adapter and tap Scan.</string>
+    <string name="settings_serial_baud">Baud Rate</string>
+    <string name="settings_serial_grant">Grant USB</string>
+    <string name="settings_serial_selected">Selected</string>
+    <string name="settings_serial_select">Select</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_depth_units">Depth Units</string>
+    <string name="settings_speed_units">Speed Units</string>
+    <string name="settings_chart_palette">Chart Palette</string>
 </resources>

@@ -26,8 +26,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.opencpn.compose.R
 import org.opencpn.compose.model.DepthUnit
 import org.opencpn.compose.model.NavPreferences
 import org.opencpn.compose.model.OwnshipState
@@ -57,7 +59,7 @@ fun HudOverlay(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HudPill(
-                label = "DEPTH",
+                label = stringResource(R.string.hud_depth),
                 value = formatDepth(ownship.depthMeters + preferences.depthOffsetMeters, preferences.depthUnit),
                 unit = when (preferences.depthUnit) {
                     DepthUnit.METERS -> "m"
@@ -66,12 +68,12 @@ fun HudOverlay(
                 },
             )
             HudPill(
-                label = "COG",
+                label = stringResource(R.string.hud_cog),
                 value = if (ownship.cogDeg.isFinite()) String.format(Locale.US, "%03.0f", ownship.cogDeg) else "---",
                 unit = "°T",
             )
             HudPill(
-                label = "SOG",
+                label = stringResource(R.string.hud_sog),
                 value = formatSpeed(ownship.sogKnots, preferences.speedUnit),
                 unit = when (preferences.speedUnit) {
                     SpeedUnit.KNOTS -> "kn"
@@ -96,11 +98,15 @@ fun HudOverlay(
             ) {
                 Icon(
                     imageVector = Icons.Default.Explore,
-                    contentDescription = "GNSS Status",
+                    contentDescription = stringResource(R.string.cd_gnss_status),
                     tint = if (ownship.gpsValid) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
                 )
                 Text(
-                    text = if (ownship.gpsValid) "GNSS • AIS $aisCount" else "SIM • AIS $aisCount",
+                    text = if (ownship.gpsValid) {
+                        stringResource(R.string.hud_gnss_status, aisCount)
+                    } else {
+                        stringResource(R.string.hud_sim_status, aisCount)
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -114,13 +120,13 @@ fun HudOverlay(
             horizontalAlignment = Alignment.End,
         ) {
             FilledTonalIconButton(onClick = onZoomIn, shape = CircleShape) {
-                Icon(Icons.Default.Add, contentDescription = "Zoom in")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_zoom_in))
             }
             FilledTonalIconButton(onClick = onZoomOut, shape = CircleShape) {
-                Icon(Icons.Default.Remove, contentDescription = "Zoom out")
+                Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.cd_zoom_out))
             }
             FilledTonalIconButton(onClick = onCenterOwnship, shape = CircleShape) {
-                Icon(Icons.Default.MyLocation, contentDescription = "Center on ownship")
+                Icon(Icons.Default.MyLocation, contentDescription = stringResource(R.string.cd_center_ownship))
             }
         }
 
@@ -138,9 +144,9 @@ fun HudOverlay(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(Icons.Default.Menu, contentDescription = "Navigation Menu")
+                Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.cd_nav_menu))
                 Text(
-                    text = "Nav & Plugins",
+                    text = stringResource(R.string.hud_nav_menu),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                 )
