@@ -72,6 +72,16 @@ endif ()
 
 project(OpenCPN)
 
+option(
+  OCPN_BUILD_ANDROID_CORE
+  "Build headless Android NDK core library (libopencpn_core.so) without wxWidgets UI"
+  OFF
+)
+if (OCPN_BUILD_ANDROID_CORE)
+  add_subdirectory(android-compose/app/src/main/cpp)
+  return()
+endif ()
+
 if (NOT DEFINED OCPN_VERBOSE OR OCPN_VERBOSE)
   set(CMAKE_VERBOSE_MAKEFILE ON)
 endif ()
