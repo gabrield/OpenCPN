@@ -17,6 +17,7 @@ get_filename_component(OCPN_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../../.." ABSO
 
 set(OCPN_CORE_SOURCES
   # Upstream UI-agnostic C++ core components (shared directly with desktop)
+  ${OCPN_ROOT}/model/src/ais_bitstring.cpp
   ${OCPN_ROOT}/model/src/geodesic.cpp
   ${OCPN_ROOT}/model/src/georef.cpp
   ${OCPN_ROOT}/libs/N2KParser/src/N2KParser.cpp
@@ -69,5 +70,13 @@ if (ANDROID)
 else ()
   if (UNIX AND NOT APPLE)
     target_link_libraries(opencpn_core PRIVATE dl)
+  endif ()
+
+  option(OCPN_BUILD_ANDROID_CORE_TESTS "Build host smoke tests for Android headless core" OFF)
+  if (OCPN_BUILD_ANDROID_CORE_TESTS)
+    add_executable(ocpn_android_core_tests
+      ${CMAKE_CURRENT_LIST_DIR}/tests/ocpn_core_smoke_test.cpp
+    )
+    target_link_libraries(ocpn_android_core_tests PRIVATE opencpn_core)
   endif ()
 endif ()

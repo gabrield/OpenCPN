@@ -13,12 +13,14 @@
 #include <cmath>
 #include <cctype>
 #include <filesystem>
+#include <fstream>
 #include <mutex>
 #include <sstream>
 #include <unordered_map>
 
 #include "N2kMessages.h"
 #include "N2kMsg.h"
+#include "model/ais_bitstring.h"
 #include "model/georef.h"
 #include "ocpn_gles_renderer.h"
 #include "ocpn_plugin_compat.h"
@@ -117,6 +119,40 @@ EngineState& State() {
   return s;
 }
 
+void ParseBsbChartExtent(const std::string& path, ChartSummary& cs) {
+  std::ifstream in(path, std::ios::binary);
+  if (!in) return;
+  double min_lat = 90.0, max_lat = -90.0, min_lon = 180.0, max_lon = -180.0;
+  bool found_ply = false;
+  std::string line;
+  int lines_read = 0;
+  // BSB/.kap ASCII header ends at 0x1A; PLY/<idx>,<lat>,<lon> gives chart polygon corners.
+  while (lines_read++ < 512 && std::getline(in, line)) {
+    if (line.find('\x1a') != std::string::npos) break;
+    if (line.rfind("PLY/", 0) == 0) {
+      auto parts = SplitCsv(line.substr(4));
+      if (parts.size() >= 3) {
+        double lat = SafeStod(parts[1]);
+        double lon = SafeStod(parts[2]);
+        if (std::isfinite(lat) && std::isfinite(lon) &&
+            lat >= -90.0 && lat <= 90.0 && lon >= -180.0 && lon <= 180.0) {
+          min_lat = std::min(min_lat, lat);
+          max_lat = std::max(max_lat, lat);
+          min_lon = std::min(min_lon, lon);
+          max_lon = std::max(max_lon, lon);
+          found_ply = true;
+        }
+      }
+    }
+  }
+  if (found_ply) {
+    cs.min_lat = min_lat;
+    cs.max_lat = max_lat;
+    cs.min_lon = min_lon;
+    cs.max_lon = max_lon;
+  }
+}
+
 void ScanChartsLocked(EngineState& st) {
   st.charts.clear();
   if (st.chart_dir.empty()) return;
@@ -143,7 +179,9 @@ void ScanChartsLocked(EngineState& st) {
       ChartSummary cs;
       cs.path = it->path().string();
       cs.format = fmt;
-      // TODO(maintainer): Populate exact chart extents via S-57/BSB/CM93 header reader.
+      if (fmt == "BSB") {
+        ParseBsbChartExtent(cs.path, cs);
+      }
       st.charts.push_back(std::move(cs));
     }
   }
@@ -257,6 +295,18 @@ void OnSurfaceCreated() {
   auto& st = State();
   std::lock_guard<std::mutex> lock(st.mu);
   st.renderer.OnSurfaceCreated();
+}
+
+void OnSurfacePaused() {
+  auto& st = State();
+  std::lock_guard<std::mutex> lock(st.mu);
+  st.renderer.OnSurfacePaused();
+}
+
+void OnSurfaceResumed() {
+  auto& st = State();
+  std::lock_guard<std::mutex> lock(st.mu);
+  st.renderer.OnSurfaceResumed();
 }
 
 void OnSurfaceDraw(int32_t width_px, int32_t height_px,
@@ -416,6 +466,64 @@ bool TriggerPluginAction(const std::string& plugin_id, int32_t action_id) {
   return plugin_compat::AndroidPluginHost::Instance().TriggerPluginAction(plugin_id, action_id);
 }
 
+void DecodeAisPayloadLocked(EngineState& st, const std::string& payload) {
+  if (payload.empty()) return;
+  AisBitstring bstr(payload.c_str());
+  if (bstr.GetBitCount() < 38) return;
+
+  const int msg_type = bstr.GetInt(1, 6);
+  const int mmsi = bstr.GetInt(9, 30);
+  if (mmsi <= 0) return;
+
+  auto& tgt = st.ais_targets[mmsi];
+  tgt.mmsi = mmsi;
+  tgt.last_update_utc_ms = NowUtcMs();
+
+  if ((msg_type == 1 || msg_type == 2 || msg_type == 3) && bstr.GetBitCount() >= 149) {
+    tgt.transponder_class = 0;  // Class A
+    tgt.nav_status = bstr.GetInt(39, 4);
+    const int sog_raw = bstr.GetInt(51, 10);
+    const int lon_raw = bstr.GetInt(62, 28, true);
+    const int lat_raw = bstr.GetInt(90, 27, true);
+    const int cog_raw = bstr.GetInt(117, 12);
+    const int hdg_raw = bstr.GetInt(129, 9);
+
+    if (lon_raw != 0x6791AC0 && lat_raw != 0x3412140) {
+      tgt.lon_deg = lon_raw / 600000.0;
+      tgt.lat_deg = lat_raw / 600000.0;
+    }
+    if (sog_raw < 1023) tgt.sog_knots = sog_raw / 10.0;
+    if (cog_raw < 3600) tgt.cog_deg = cog_raw / 10.0;
+    if (hdg_raw < 360) tgt.heading_deg = static_cast<double>(hdg_raw);
+  } else if (msg_type == 18 && bstr.GetBitCount() >= 133) {
+    tgt.transponder_class = 1;  // Class B
+    const int sog_raw = bstr.GetInt(47, 10);
+    const int lon_raw = bstr.GetInt(58, 28, true);
+    const int lat_raw = bstr.GetInt(86, 27, true);
+    const int cog_raw = bstr.GetInt(113, 12);
+    const int hdg_raw = bstr.GetInt(125, 9);
+
+    if (lon_raw != 0x6791AC0 && lat_raw != 0x3412140) {
+      tgt.lon_deg = lon_raw / 600000.0;
+      tgt.lat_deg = lat_raw / 600000.0;
+    }
+    if (sog_raw < 1023) tgt.sog_knots = sog_raw / 10.0;
+    if (cog_raw < 3600) tgt.cog_deg = cog_raw / 10.0;
+    if (hdg_raw < 360) tgt.heading_deg = static_cast<double>(hdg_raw);
+  } else if (msg_type == 5 && bstr.GetBitCount() >= 232) {
+    char call[8] = {};
+    char name[21] = {};
+    bstr.GetStr(71, 42, call, sizeof(call) - 1);
+    bstr.GetStr(113, 120, name, sizeof(name) - 1);
+    auto trim = [](std::string s) {
+      while (!s.empty() && (s.back() == '@' || s.back() == ' ')) s.pop_back();
+      return s;
+    };
+    tgt.callsign = trim(call);
+    tgt.name = trim(name);
+  }
+}
+
 void IngestNmea0183Sentence(const std::string& sentence) {
   if (sentence.size() < 6) return;
   auto fields = SplitCsv(sentence);
@@ -427,7 +535,12 @@ void IngestNmea0183Sentence(const std::string& sentence) {
   {
     auto& st = State();
     std::lock_guard<std::mutex> lock(st.mu);
-    if (tag == "RMC" && fields.size() >= 9) {
+    if ((tag == "VDM" || tag == "VDO") && fields.size() >= 6) {
+      // Single-fragment AIS sentence (fields[1] == "1", fields[2] == "1").
+      if (fields[1] == "1" && fields[2] == "1") {
+        DecodeAisPayloadLocked(st, fields[5]);
+      }
+    } else if (tag == "RMC" && fields.size() >= 9) {
       if (fields[2] == "A") {
         double lat = ParseNmeaLatLon(fields[3], fields[4]);
         double lon = ParseNmeaLatLon(fields[5], fields[6]);

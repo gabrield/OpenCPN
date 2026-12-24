@@ -104,6 +104,17 @@ class OpenCpnRepository(private val appContext: Context) {
         }
     }
 
+    fun centerOnCoordinate(latDeg: Double, lonDeg: Double) {
+        _snapshot.update { current ->
+            current.copy(
+                viewport = current.viewport.copy(
+                    centerLatDeg = latDeg.coerceIn(-85.0, 85.0),
+                    centerLonDeg = lonDeg,
+                ),
+            )
+        }
+    }
+
     fun addWaypointAtViewportCenter(name: String) {
         val vp = _snapshot.value.viewport
         OpenCpnNative.dispatchRouteCommand(
@@ -113,6 +124,19 @@ class OpenCpnRepository(private val appContext: Context) {
             name = name,
             lat = vp.centerLatDeg,
             lon = vp.centerLonDeg,
+            gpxPath = "",
+        )
+        refreshSnapshot()
+    }
+
+    fun deleteWaypoint(waypointGuid: String) {
+        OpenCpnNative.dispatchRouteCommand(
+            type = RouteCommandType.DELETE_WAYPOINT,
+            routeGuid = "",
+            waypointGuid = waypointGuid,
+            name = "",
+            lat = 0.0,
+            lon = 0.0,
             gpxPath = "",
         )
         refreshSnapshot()

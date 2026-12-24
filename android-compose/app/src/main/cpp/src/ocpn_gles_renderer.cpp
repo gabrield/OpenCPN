@@ -91,9 +91,23 @@ void DrawPrimitives(GLint pos_attr, GLint color_uniform, GLint point_size_unifor
 
 }  // namespace
 
-void GlesChartRenderer::OnSurfaceCreated() {
+void GlesChartRenderer::ReleaseGpuResources() {
 #ifdef __ANDROID__
-  // TODO(maintainer): Release previous GPU textures/VBOs on EGL context recreation.
+  if (program_ != 0) {
+    glDeleteProgram(program_);
+    program_ = 0;
+  }
+#endif
+  pos_attr_ = -1;
+  color_uniform_ = -1;
+  point_size_uniform_ = -1;
+  initialized_ = false;
+}
+
+void GlesChartRenderer::OnSurfaceCreated() {
+  ReleaseGpuResources();
+  paused_ = false;
+#ifdef __ANDROID__
   GLuint vs = CompileShader(GL_VERTEX_SHADER, kVertexShaderSrc);
   GLuint fs = CompileShader(GL_FRAGMENT_SHADER, kFragmentShaderSrc);
   if (!vs || !fs) return;
@@ -122,9 +136,19 @@ void GlesChartRenderer::OnSurfaceCreated() {
 #endif
 }
 
+void GlesChartRenderer::OnSurfacePaused() {
+  paused_ = true;
+  ReleaseGpuResources();
+}
+
+void GlesChartRenderer::OnSurfaceResumed() {
+  paused_ = false;
+}
+
 void GlesChartRenderer::OnSurfaceDraw(const engine::EngineSnapshot& snapshot,
-                                      const std::vector<engine::ChartSummary>& /*charts*/) {
+                                      const std::vector<engine::ChartSummary>& charts) {
 #ifdef __ANDROID__
+  if (paused_) return;
   if (!initialized_) {
     OnSurfaceCreated();
   }
@@ -162,6 +186,19 @@ void GlesChartRenderer::OnSurfaceDraw(const engine::EngineSnapshot& snapshot,
   }
   DrawPrimitives(pos_attr_, color_uniform_, point_size_uniform_,
                  GL_LINES, grid_verts, 0.25f, 0.45f, 0.65f, 0.32f, 1.5f);
+
+  // 1b. Scanned chart footprints (BSB/S-57/CM93 extents)
+  for (const auto& chart : charts) {
+    if (chart.max_lat <= chart.min_lat || chart.max_lon <= chart.min_lon) continue;
+    float x0, y0, x1, y1, x2, y2, x3, y3;
+    LatLonToNdc(chart.min_lat, chart.min_lon, vp, &x0, &y0);
+    LatLonToNdc(chart.min_lat, chart.max_lon, vp, &x1, &y1);
+    LatLonToNdc(chart.max_lat, chart.max_lon, vp, &x2, &y2);
+    LatLonToNdc(chart.max_lat, chart.min_lon, vp, &x3, &y3);
+    std::vector<float> box = {x0, y0, x1, y1, x2, y2, x3, y3, x0, y0};
+    DrawPrimitives(pos_attr_, color_uniform_, point_size_uniform_,
+                   GL_LINE_STRIP, box, 0.35f, 0.80f, 0.95f, 0.65f, 2.0f);
+  }
 
   // 2. Routes & waypoints
   for (const auto& route : snapshot.routes) {

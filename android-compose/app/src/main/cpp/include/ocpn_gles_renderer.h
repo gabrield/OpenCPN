@@ -13,22 +13,24 @@
 namespace ocpn::render {
 
 // Pure OpenGL ES 2.0/3.0 chartplotter renderer (zero wxGLCanvas / qopengl.h).
-// Driven directly by Android's GLSurfaceView / SurfaceView EGL context.
-//
-// TODO(maintainer): Wire EGL pause/resume lifecycle callbacks from Android
-// GLSurfaceView / SurfaceHolder so GPU texture caches and VBOs are released on
-// surface destruction and rebuilt cleanly on OnSurfaceCreated().
+// Driven directly by Android's GLSurfaceView / SurfaceView EGL context with
+// explicit pause/resume GPU resource lifecycle management.
 class GlesChartRenderer {
 public:
   GlesChartRenderer() = default;
   ~GlesChartRenderer() = default;
 
   void OnSurfaceCreated();
+  void OnSurfacePaused();
+  void OnSurfaceResumed();
   void OnSurfaceDraw(const engine::EngineSnapshot& snapshot,
                      const std::vector<engine::ChartSummary>& charts);
 
 private:
+  void ReleaseGpuResources();
+
   bool initialized_ = false;
+  bool paused_ = false;
   uint32_t program_ = 0;
   int32_t pos_attr_ = -1;
   int32_t color_uniform_ = -1;

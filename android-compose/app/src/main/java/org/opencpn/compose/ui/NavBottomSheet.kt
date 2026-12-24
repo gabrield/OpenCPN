@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -16,8 +19,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -49,7 +55,9 @@ fun NavBottomSheet(
     preferences: NavPreferences,
     onDismiss: () -> Unit,
     onAddWaypointAtCenter: () -> Unit,
+    onDeleteWaypoint: (String) -> Unit,
     onToggleRouteActive: (String, Boolean) -> Unit,
+    onCenterOnCoordinate: (Double, Double) -> Unit,
     onSetPluginEnabled: (String, Boolean) -> Unit,
     onUpdatePreferences: ((NavPreferences) -> NavPreferences) -> Unit,
 ) {
@@ -78,9 +86,14 @@ fun NavBottomSheet(
                     routes = snapshot.routes,
                     chartCount = snapshot.loadedChartCount,
                     onAddWaypointAtCenter = onAddWaypointAtCenter,
+                    onDeleteWaypoint = onDeleteWaypoint,
                     onToggleRouteActive = onToggleRouteActive,
+                    onCenterOnCoordinate = onCenterOnCoordinate,
                 )
-                1 -> AisTab(targets = snapshot.aisTargets)
+                1 -> AisTab(
+                    targets = snapshot.aisTargets,
+                    onCenterOnCoordinate = onCenterOnCoordinate,
+                )
                 2 -> PluginsTab(
                     plugins = snapshot.plugins,
                     onSetPluginEnabled = onSetPluginEnabled,
@@ -100,7 +113,9 @@ private fun RoutesTab(
     routes: List<RouteSummary>,
     chartCount: Int,
     onAddWaypointAtCenter: () -> Unit,
+    onDeleteWaypoint: (String) -> Unit,
     onToggleRouteActive: (String, Boolean) -> Unit,
+    onCenterOnCoordinate: (Double, Double) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
@@ -147,6 +162,36 @@ private fun RoutesTab(
                                 onCheckedChange = { onToggleRouteActive(route.guid, it) },
                             )
                         }
+                        if (route.waypoints.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            HorizontalDivider()
+                            route.waypoints.forEach { wp ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 6.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(wp.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                        Text(
+                                            text = String.format(Locale.US, "%.4f°, %.4f°", wp.latDeg, wp.lonDeg),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    Row {
+                                        IconButton(onClick = { onCenterOnCoordinate(wp.latDeg, wp.lonDeg) }) {
+                                            Icon(Icons.Default.MyLocation, contentDescription = "Center on waypoint")
+                                        }
+                                        IconButton(onClick = { onDeleteWaypoint(wp.guid) }) {
+                                            Icon(Icons.Default.Delete, contentDescription = "Delete waypoint")
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -155,7 +200,10 @@ private fun RoutesTab(
 }
 
 @Composable
-private fun AisTab(targets: List<AisTarget>) {
+private fun AisTab(
+    targets: List<AisTarget>,
+    onCenterOnCoordinate: (Double, Double) -> Unit,
+) {
     if (targets.isEmpty()) {
         Text(
             text = "No live AIS targets yet. Connect an NMEA 0183/2000 TCP/UDP or serial feed to populate targets.",
@@ -172,22 +220,40 @@ private fun AisTab(targets: List<AisTarget>) {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Text(
-                        text = target.name.ifBlank { "MMSI ${target.mmsi}" },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = String.format(
-                            Locale.US,
-                            "MMSI %d • SOG %.1f kn • COG %03.0f°",
-                            target.mmsi,
-                            target.sogKnots,
-                            target.cogDeg,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = target.name.ifBlank { "MMSI ${target.mmsi}" },
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = String.format(
+                                    Locale.US,
+                                    "MMSI %d • %s • SOG %.1f kn • COG %03.0f°",
+                                    target.mmsi,
+                                    if (target.transponderClass == 1) "Class B" else "Class A",
+                                    target.sogKnots,
+                                    target.cogDeg,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            Text(
+                                text = String.format(Locale.US, "Pos %.4f°, %.4f°", target.latDeg, target.lonDeg),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        OutlinedButton(onClick = { onCenterOnCoordinate(target.latDeg, target.lonDeg) }) {
+                            Text("Show")
+                        }
+                    }
                     if (target.cpaValid) {
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = String.format(
                                 Locale.US,

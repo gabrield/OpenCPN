@@ -64,8 +64,15 @@ class MainActivity : ComponentActivity() {
                             onAddWaypointAtCenter = {
                                 repository.addWaypointAtViewportCenter("WPT")
                             },
+                            onDeleteWaypoint = { wpGuid ->
+                                repository.deleteWaypoint(wpGuid)
+                            },
                             onToggleRouteActive = { guid, active ->
                                 repository.toggleRouteActive(guid, active)
+                            },
+                            onCenterOnCoordinate = { lat, lon ->
+                                repository.centerOnCoordinate(lat, lon)
+                                showSheet = false
                             },
                             onSetPluginEnabled = { id, enabled ->
                                 repository.setPluginEnabled(id, enabled)

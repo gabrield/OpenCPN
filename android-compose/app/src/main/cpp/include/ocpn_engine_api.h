@@ -133,8 +133,7 @@ struct EngineSnapshot {
   std::vector<PluginSummary> plugins;
 };
 
-// Lifecycle & Chart Directory Initialization
-// TODO(maintainer): Pass SAF-resolved / app-private external storage paths from Kotlin.
+// Lifecycle & Chart Directory Initialization (paths resolved via Android SAF / app storage).
 bool InitEngine(const std::string& chart_dir,
                 const std::string& data_dir = "",
                 const std::string& plugin_dir = "");
@@ -143,6 +142,8 @@ void ShutdownEngine();
 // Rendering & Viewport (called on EGL / GLSurfaceView render thread)
 void SetViewport(const ViewportState& vp);
 void OnSurfaceCreated();
+void OnSurfacePaused();
+void OnSurfaceResumed();
 void OnSurfaceDraw(int32_t width_px, int32_t height_px,
                    double center_lat_deg, double center_lon_deg,
                    double zoom_scale);

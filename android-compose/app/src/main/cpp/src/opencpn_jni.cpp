@@ -151,6 +151,18 @@ Java_org_opencpn_compose_nativebridge_OpenCpnNative_onSurfaceCreated(
 }
 
 JNIEXPORT void JNICALL
+Java_org_opencpn_compose_nativebridge_OpenCpnNative_onSurfacePaused(
+    JNIEnv* /*env*/, jobject /*thiz*/) {
+  ocpn::engine::OnSurfacePaused();
+}
+
+JNIEXPORT void JNICALL
+Java_org_opencpn_compose_nativebridge_OpenCpnNative_onSurfaceResumed(
+    JNIEnv* /*env*/, jobject /*thiz*/) {
+  ocpn::engine::OnSurfaceResumed();
+}
+
+JNIEXPORT void JNICALL
 Java_org_opencpn_compose_nativebridge_OpenCpnNative_onSurfaceDraw(
     JNIEnv* /*env*/, jobject /*thiz*/, jint width, jint height,
     jdouble lat, jdouble lon, jdouble zoom) {
